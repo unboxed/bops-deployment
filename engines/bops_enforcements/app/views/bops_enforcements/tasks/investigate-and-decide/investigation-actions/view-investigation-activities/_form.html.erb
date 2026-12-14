@@ -15,4 +15,9 @@
 <%= form.govuk_date_field :activity_date, legend: {text: "Activity date"} %>
 <%= form.govuk_text_field :title, legend: {text: "Activity title"} %>
 <%= form.govuk_rich_text_area :details, label: {text: "Activity details", size: "m"} %>
+
+<%= form.govuk_file_field :documents,
+   label: {text: "Upload document", size: "m"},
+   multiple: true %>
+
 <%= form.govuk_task_button action.to_s.humanize, action: %>

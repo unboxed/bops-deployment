@@ -12,6 +12,7 @@ module BopsEnforcements
       attribute :activity_date, :datetime
       attribute :title, :string
       attribute :details, :string
+      attribute :documents, array: true
 
       with_options on: :edit_activity do
         validates :other_category, presence: true, if: -> { category == "other" }
@@ -28,10 +29,18 @@ module BopsEnforcements
           self.activity_date = @activity.activity_date
           self.title = @activity.title
           self.details = @activity.details
+          self.documents = @activity.documents
         end
       end
 
       attr_reader :activity
+
+      def form_params(params)
+        params.fetch(param_key, {}).permit(
+          attributes.except(:documents).keys,
+          documents: []
+        )
+      end
 
       def activities
         enforcement.activities.investigations.order(activity_date: :desc)

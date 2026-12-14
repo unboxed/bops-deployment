@@ -24,6 +24,14 @@
       <p><strong>Details:</strong></p>
       <%= activity.details %>
 
+      <% if activity.documents.any? %>
+        <ul class="govuk-list">
+          <% activity.documents.each do |doc| %>
+            <li><%= link_to_document doc.name, doc %></li>
+          <% end %>
+        </ul>
+      <% end %>
+
       <div>
         <%= form_with model: @form, url: @task.component_url(activity), method: :delete do |form| %>
           <%= form.hidden_field :activity_id, value: activity.id %>
