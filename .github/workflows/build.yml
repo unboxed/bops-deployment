@@ -127,3 +127,27 @@ jobs:
       name: "all"
       test-runner: "docker"
       dockerfile: Dockerfile.production
+
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs:
+      - linters
+      - specs
+      - docker-dnsmasq
+      - docker-postgis
+      - docker-ruby
+      - docker-prod
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check that every job succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              echo "::error::At least one required job did not succeed"
+              exit 1
+            fi
+          done
