@@ -1,0 +1,61 @@
+---
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync upstream branch from parent
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Find parent repository
+        id: parent
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          parent=$(gh api "repos/${GITHUB_REPOSITORY}" --jq '.parent.full_name')
+          branch=$(gh api "repos/${parent}" --jq '.default_branch')
+          echo "Parent is ${parent} (${branch})"
+          echo "repo=${parent}" >> "$GITHUB_OUTPUT"
+          echo "branch=${branch}" >> "$GITHUB_OUTPUT"
+
+      - name: Check out upstream branch
+        uses: actions/checkout@v7
+        with:
+          ref: upstream
+          fetch-depth: 0
+          filter: blob:none
+          ssh-key: ${{ secrets.UPSTREAM_SYNC_DEPLOY_KEY }}
+
+      - name: Fast-forward upstream to parent
+        env:
+          PARENT_REPO: ${{ steps.parent.outputs.repo }}
+          PARENT_BRANCH: ${{ steps.parent.outputs.branch }}
+        run: |
+          git fetch --filter=blob:none "https://github.com/${PARENT_REPO}.git" "${PARENT_BRANCH}"
+
+          current=$(git rev-parse HEAD)
+          latest=$(git rev-parse FETCH_HEAD)
+
+          if [ "$current" = "$latest" ]; then
+            echo "upstream is already at ${PARENT_REPO}@${latest}"
+            exit 0
+          fi
+
+          if ! git merge-base --is-ancestor "$current" "$latest"; then
+            echo "::error::upstream (${current}) is not an ancestor of ${PARENT_REPO}/${PARENT_BRANCH} (${latest}); refusing to rewrite history"
+            exit 1
+          fi
+
+          git push origin "${latest}:refs/heads/upstream"
+          echo "Updated upstream from ${current} to ${latest}"
