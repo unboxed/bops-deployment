@@ -12,6 +12,8 @@ module BopsEnforcements
       attribute :activity_date, :datetime
       attribute :title, :string
       attribute :details, :string
+      attribute :followup_date, :datetime
+      attribute :next_steps, :string
 
       validates :other_category, presence: true, if: -> { category == "other" }
       validates :activity_date, presence: true, date: {on_or_before: :current}

@@ -13,6 +13,8 @@ module BopsEnforcements
       attribute :title, :string
       attribute :details, :string
       attribute :documents, array: true
+      attribute :followup_date, :datetime
+      attribute :next_steps, :string
 
       with_options on: :edit_activity do
         validates :other_category, presence: true, if: -> { category == "other" }
