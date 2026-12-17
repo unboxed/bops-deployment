@@ -7,6 +7,8 @@ class Enforcement::Activity < ApplicationRecord
   belongs_to :user, optional: true
   has_rich_text :details
 
+  has_many :documents, as: :owner, dependent: :destroy, autosave: true
+
   validates :other_category, presence: true, if: -> { category == "other" }
   validates :activity_date, presence: true, date: {on_or_before: :current}
 
@@ -29,5 +31,11 @@ class Enforcement::Activity < ApplicationRecord
 
   def self.investigation_categories
     INVESTIGATION_CATEGORIES
+  end
+
+  def documents=(files)
+    files.compact_blank.each do |file|
+      documents.new(file: file)
+    end
   end
 end

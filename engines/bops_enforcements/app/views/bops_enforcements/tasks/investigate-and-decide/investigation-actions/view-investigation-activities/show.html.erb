@@ -21,8 +21,26 @@
         </p>
       <% end %>
 
-      <p><strong>Details:</strong></p>
+      <h3>Details</h3>
       <%= activity.details %>
+
+      <% if activity.documents.any? %>
+        <ul class="govuk-list">
+          <% activity.documents.each do |doc| %>
+            <li><%= link_to_document doc.name, doc %></li>
+          <% end %>
+        </ul>
+      <% end %>
+
+      <% if activity.followup_date %>
+        <h3>Follow-up date</h3>
+        <p><%= activity.followup_date %></p>
+      <% end %>
+
+      <% if activity.next_steps %>
+        <h3>Next steps</h3>
+        <%= render(FormattedContentComponent.new(text: activity.next_steps)) %>
+      <% end %>
 
       <div>
         <%= form_with model: @form, url: @task.component_url(activity), method: :delete do |form| %>

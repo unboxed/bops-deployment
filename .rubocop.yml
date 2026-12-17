@@ -82,6 +82,7 @@ Rails/ThreeStateBooleanColumn:
     - db/migrate/202[012]*
     - db/migrate/20230*
     - db/migrate/202310*
+    - db/schema.rb
 
 Rails/ApplicationJob:
   Exclude:
